@@ -1,0 +1,34 @@
+﻿services:
+  auth-service:
+    build: ./auth-service
+    container_name: vimaru-auth
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - ADMIN_PASSWORD=admin123
+      - JWT_SECRET=vimaru-jwt-secret-change-me
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: vimaru-backend
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - AUTH_SERVICE_URL=http://auth-service:5000
+    volumes:
+      - ./backend/data:/app/data
+    depends_on:
+      - auth-service
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: vimaru-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
